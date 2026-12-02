@@ -30,7 +30,7 @@ breaking change and is called one here.
 
 ### Security
 
-- **Next.js 16.4.5.** 16.3.4 was exposed to a critical remote code execution in
+- **Next.js 16.4.6.** 16.3.4 was exposed to a critical remote code execution in
   the `next/og` `ImageResponse` path and to several cache and response-header
   disclosure advisories. React moves to 19.3.1, and the refreshed lockfile also
   clears the transitive `source-map-js` and `brace-expansion` advisories.
