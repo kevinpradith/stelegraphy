@@ -29,6 +29,13 @@ updates:
       # closes.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
+      # ESLint 10 removed context.getFilename(), and eslint-plugin-react 7.37.5,
+      # which eslint-config-next pulls in, still calls it: npm run lint dies
+      # with "Error while loading rule 'react/display-name'". It installs only
+      # by overriding the plugin's eslint peer range. Lift this once
+      # eslint-config-next ships a plugin that declares ESLint 10 support.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
