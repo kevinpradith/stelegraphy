@@ -28,6 +28,13 @@ breaking change and is called one here.
   Runes", so the same screen claimed encryption at the top while the sidebar
   note under it said the opposite.
 
+### Security
+
+- **Next.js 16.4.5.** 16.3.4 was exposed to a critical remote code execution in
+  the `next/og` `ImageResponse` path and to several cache and response-header
+  disclosure advisories. React moves to 19.3.1, and the refreshed lockfile also
+  clears the transitive `source-map-js` and `brace-expansion` advisories.
+
 ## [0.2.0] - 2026-09-03
 
 The documentation stops overselling the cipher, and there is now something
