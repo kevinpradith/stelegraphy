@@ -188,23 +188,14 @@ body {
 .app {
   display: flex;
   flex-direction: column;
-  height: 100svh;
   height: 100vh;
+  height: 100svh;
   overflow: hidden;
   background-color: var(--bg);
   transition:
     background-color 400ms var(--ease-out),
     box-shadow 400ms var(--ease-out),
     border-color 400ms var(--ease-out);
-}
-
-/* Mobile: full viewport height, no scroll on the app shell */
-@media (max-width: 1023px) {
-  .app {
-    height: 100svh;
-    height: 100vh;
-    overflow: hidden;
-  }
 }
 
 @media (min-width: 1024px) {
