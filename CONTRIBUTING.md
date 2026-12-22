@@ -27,9 +27,11 @@ npm run lint
 npm run format:check
 npm test
 npm run build
+npm run test:page
 ```
 
-CI runs the same six commands on Node 22.18 and 24. Formatting is Prettier's,
+The last one plays the built page in Chrome, or in the browser that `CHROME_BIN`
+names. CI runs the same commands on Node 22.18 and 24. Formatting is Prettier's,
 pinned to an exact version and configured in `.prettierrc.json`: 100 columns,
 single quotes, no semicolons. `npm run format` writes it, and CI runs
 `format:check` rather than `format`, so a pull request is told what to run
