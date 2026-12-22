@@ -36,6 +36,33 @@ test('an empty key falls back to the default rather than dividing by zero', () =
   assert.equal(stelegraphyEncrypt('hello', ''), stelegraphyEncrypt('hello', 'stele'))
 })
 
+/** Written by version 0.2.0. The three together use all 64 runes and the padding mark. */
+const WRITTEN_BEFORE = [
+  {
+    text: 'Bring the map, two lamps & the blue key!',
+    key: 'πύργος',
+    runes: 'ᛀᛋᛞᛈᛗᚽᛃᛇᛜᛏᛖᛕᛖᛝᛋᛇᛜᛏᛖᛌᛔᛌᛟᛇᛜᛈᛛᛄᛀᚸᛞᛖᛍᛚᚫᛄᛀᚸᛞᛎᛈᚺᚢᛑᛐᚩᛋᛐᛜᚮᛃᛓᛁᚹᛋᛐᛜᚫᛆᛉᛕᛉᛋᛐᛜᚪᛞᛍᛑᛍᛋᛇᛜᛏᛖᛊᛕᛌᚻᛃ',
+  },
+  {
+    text: 'The stone still stands: 100% dry?',
+    key: '🔑',
+    runes: 'ᚺᚷᛅᚸᚭᚠᛜᛁᚳᛆᚵᚲᚿᛕᛀᛔᚣᛒᚥᚮᚹᚵᚱᛝᚴᚳᚰᚯᚨᚴᛙᛅᚷᚧᛝᚹᚸᛁᛀᛂᚿᚣᚰᚯᚨᚰᛐᛁᚣᚳᚰᚯᚩᚡᛀᛃᚣᚷᚵᚯᚺᚡᛀᛂᚾᛐ᛫᛫',
+  },
+  {
+    text: 'Sampai jumpa besok pagi.',
+    key: 'correct horse battery staple',
+    runes: 'ᚬᚠᛘᚿᚠᛀᚰᚪᚴᚱᚩᚸᚡᚰᚼᚾᚥᚴᚥᚧᚴᛔᚰᚶᚠᚠᚤᚶᚲᛕᚹᚦᚴᚰᚠᚭᚠᛀᛉᚡ',
+  },
+]
+
+test('runes written by an earlier version still decode, and are written the same way', () => {
+  for (const { text, key, runes } of WRITTEN_BEFORE) {
+    assert.equal(stelegraphyDecrypt(runes, key), text)
+    assert.equal(stelegraphyEncrypt(text, key), runes)
+  }
+  assert.equal(new Set(WRITTEN_BEFORE.flatMap(({ runes }) => Array.from(runes))).size, 65)
+})
+
 test('empty input stays empty in both directions', () => {
   assert.equal(stelegraphyEncrypt('', 'k'), '')
   assert.equal(stelegraphyDecrypt('', 'k'), '')
