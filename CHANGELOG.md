@@ -23,8 +23,21 @@ breaking change and is called one here.
 - **The guide says who made this.** "Developed by" was followed by two profile
   links and no name. The name stands there now and opens the author's own site.
 
+### Changed
+
+- **One cipher, and no layer for more.** The registry in `src/lib/ciphers.ts`, the
+  dispatch in `src/lib/process.ts` and the types that tied them together had one
+  entry and are gone. `stelegraphyEncrypt` and `stelegraphyDecrypt` throw where
+  they used to return an error as text.
+
 ### Fixed
 
+- **A wrong key is told from a right one.** Only 25 to 62 in 100 wrong keys were
+  refused, depending on the message; the rest gave rubbish without a word. Now a
+  result has to be something the first phase could have written, and more than 99
+  in 100 are refused. The error used to stand in the output box like a result, so
+  Copy took it and Swap put it in the place of the runes. It is a note now, and
+  both buttons are off.
 - **The tool can be used on a phone.** The guide took 473 px of a page that was
   as high as the screen and did not scroll, so the two text fields were left
   32 px high or off the screen. Below 768 px, and on a phone on its side, the
