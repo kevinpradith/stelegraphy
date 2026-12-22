@@ -78,24 +78,26 @@ This is the one inline script on the page, and the reason the
 
 Set in `next.config.ts`, applied to every route.
 
-| Header                    | Value                                                                                                           | Why                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Content-Security-Policy` | `default-src 'self'`, `connect-src 'self'`, `img-src 'self' data:`, `font-src 'self'`, `frame-ancestors 'none'` | The page cannot reach another origin, so the text cannot leave the tab |
-| `X-Frame-Options`         | `DENY`                                                                                                          | Clickjacking, for browsers that predate `frame-ancestors`              |
-| `X-Content-Type-Options`  | `nosniff`                                                                                                       | No MIME sniffing                                                       |
-| `Referrer-Policy`         | `strict-origin-when-cross-origin`                                                                               | An outbound link learns the origin, never the path                     |
-| `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`                                                                      | Nothing here needs any of the three                                    |
-| `X-XSS-Protection`        | `1; mode=block`                                                                                                 | Inert in current browsers, kept for old ones where it is not           |
+| Header                         | Value                                                                                                                                                                              | Why                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Content-Security-Policy`      | `default-src`, `connect-src` and `font-src` at `'self'`, `img-src 'self' data:`, and `'none'` for `object-src`, `base-uri`, `form-action`, `frame-ancestors` and `script-src-attr` | The page cannot reach another origin, so the text cannot leave the tab |
+| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                                                                                      | A page that opened this one gets no handle on it                       |
+| `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                                                                                      | No other site can load these files into its own page                   |
+| `X-Frame-Options`              | `DENY`                                                                                                                                                                             | Clickjacking, for browsers that predate `frame-ancestors`              |
+| `X-Content-Type-Options`       | `nosniff`                                                                                                                                                                          | No MIME sniffing                                                       |
+| `Referrer-Policy`              | `strict-origin-when-cross-origin`                                                                                                                                                  | An outbound link learns the origin, never the path                     |
+| `Permissions-Policy`           | `camera=(), microphone=(), geolocation=()`                                                                                                                                         | Nothing here needs any of the three                                    |
 
-`script-src` carries `'unsafe-inline'` and `'unsafe-eval'`, which is the one
-place this is looser than it looks. Next.js needs the first for the hydration
-data and for the theme script above, and the second in development. Tightening it
-means a per-request nonce, and a nonce means the page can no longer be static,
-which would trade the property that makes the privacy claim simple for a
-directive that guards against injecting a script into a page that has no server
-to inject one through. Fonts are self-hosted rather than fetched from a font
-CDN, so `font-src 'self'` holds without exceptions and no request announces a
-visit.
+`script-src` carries `'unsafe-inline'`, which is the one place this is looser
+than it looks. Next.js needs it for the hydration data, and the theme script above
+needs it too. Tightening it means a per-request nonce, and a nonce means the page
+can no longer be static, which would trade the property that makes the privacy
+claim simple for a directive that guards against injecting a script into a page
+that has no server to inject one through. An attribute such as `onclick` still
+runs nothing, because `script-src-attr` is closed. `npm run dev` adds
+`'unsafe-eval'` for React's error stacks, and the build that ships does not have
+it. Fonts are self-hosted rather than fetched from a font CDN, so `font-src
+'self'` holds without exceptions and no request announces a visit.
 
 ## The runes need a font, and most systems have none
 
