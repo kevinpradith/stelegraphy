@@ -31,7 +31,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "pretest": "tsc test/crypto.test.ts --outDir .test-build --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck",
+    "pretest": "tsc test/crypto.test.ts test/properties.test.ts --outDir .test-build --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck",
     "test": "node --test .test-build/test/*.test.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -47,6 +47,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "fast-check": "^4.11.0",
     "prettier": "3.10.3",
     "typescript": "^5"
   }

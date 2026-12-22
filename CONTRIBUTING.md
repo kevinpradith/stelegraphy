@@ -40,6 +40,9 @@ instead of having its diff rewritten underneath it.
 `src/lib/crypto.ts` has tests in `test/crypto.test.ts`, and a change to the
 transform will break the round trip in an obvious way or in a way only the
 Unicode case catches. Add the case rather than adjusting the expectation.
+`test/properties.test.ts` says what has to hold for every message and every key,
+and fast-check makes those up. A failure there prints the smallest input that
+breaks the rule: that input is the case to add.
 
 Anything that changes the ciphertext for an input that already worked is a
 breaking change, because runes somebody saved last year should still decode. Say
