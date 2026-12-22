@@ -45,6 +45,10 @@ breaking change and is called one here.
   paints that bar with, stayed light when the dark theme was chosen on a light
   system. And where storage is blocked, the page no longer starts in the light
   theme before it turns dark.
+- **The keyboard can be followed.** The output box did not show that it had the
+  focus, and the ring around everything else had a contrast of 2.3 to 1 in the
+  light theme. It has at least 5.9 to 1 now, in both themes.
+- **One word is a word.** The counter said "1 words", also for every line of runes.
 - **The tool can be used on a phone.** The guide took 473 px of a page that was
   as high as the screen and did not scroll, so the two text fields were left
   32 px high or off the screen. Below 768 px, and on a phone on its side, the

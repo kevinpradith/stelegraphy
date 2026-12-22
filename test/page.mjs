@@ -96,6 +96,34 @@ test('a wrong key leaves a note, and nothing to copy or to swap', async () => {
   assert.equal(await page.getByRole('status').innerText(), '')
 })
 
+test('every control shows that the keyboard is on it', async () => {
+  const { page } = await open()
+  // With something in both boxes, so that no button is switched off.
+  await box(page, 'Input').fill('Meet me at dawn')
+  await box(page, 'Key').fill('rune')
+  // The next Tab starts from where somebody clicked last: the top of the page.
+  await page.mouse.click(1, 1)
+
+  const bare = []
+  let stops = 0
+  for (; stops < 50; stops++) {
+    await page.keyboard.press('Tab')
+    const control = await page.evaluate(() => {
+      const { id, tagName, ariaLabel, textContent } = document.activeElement
+      const { outlineStyle, boxShadow } = getComputedStyle(document.activeElement)
+      return {
+        name: tagName === 'BODY' ? '' : id || ariaLabel || textContent,
+        marked: outlineStyle !== 'none' || boxShadow !== 'none',
+      }
+    })
+    if (!control.name) break
+    if (!control.marked) bare.push(control.name)
+  }
+  // The input is the one field where a cursor blinks instead.
+  assert.deepEqual(bare, ['io-input'])
+  assert.equal(stops, 14)
+})
+
 test('the theme is that of the system until one is chosen', async () => {
   const { page, seen } = await open({ system: 'dark' })
   assert.equal(await theme(page), DARK)
