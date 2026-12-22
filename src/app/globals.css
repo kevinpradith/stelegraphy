@@ -437,7 +437,9 @@ html[data-theme='dark'] .theme-toggle-sun {
 /* ══════════════════════════════════════════════════════════════
    SIDEBAR
    ══════════════════════════════════════════════════════════════ */
+/* Comes after the tool in the page, and stands on its left where there is room for both */
 .sidebar {
+  order: -1;
   width: 250px;
   flex-shrink: 0;
   background: var(--glass-sidebar);
@@ -901,61 +903,61 @@ html[data-theme='dark'] .theme-toggle-sun {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   RESPONSIVE — MOBILE (≤ 767px)
+   RESPONSIVE — PHONES, upright and on their side
    ══════════════════════════════════════════════════════════════ */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) {
+  /* The page scrolls: a phone has no room for the tool and the guide at once */
+  .app {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
   .layout {
     flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-    padding: 20px 16px;
-    background: var(--surface-2);
-  }
-
-  .guide-content {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 16px;
-    padding-bottom: 8px;
-    /* Room for scrollbar */
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .guide-content::-webkit-scrollbar {
-    height: 4px;
-    /* Hide or make very thin on mobile */
-  }
-
-  .guide-step {
-    flex: 0 0 85%;
-    scroll-snap-align: center;
-  }
-
-  .io-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 44px 1fr;
-    min-height: 0;
-  }
-
-  .swap-col {
-    border-left: none;
-    border-right: none;
-    border-top: 1px solid var(--border-2);
-    border-bottom: 1px solid var(--border-2);
-    height: 44px;
+    overflow: visible;
   }
 
   .main {
+    overflow: visible;
     padding: 16px;
     gap: 12px;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+  }
+
+  .io-grid {
+    flex: none;
+  }
+
+  .io-textarea {
+    min-height: 9rem;
+  }
+
+  /* Below 16px Safari on iOS zooms in on a field that is tapped */
+  .io-textarea,
+  .param-input {
+    font-size: 16px;
+  }
+
+  /* Room for a finger */
+  .io-action {
+    padding: 7px 10px;
+  }
+
+  .credit-link {
+    padding: 6px 0;
+  }
+
+  .sidebar {
+    order: 0;
+    width: 100%;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    padding: 20px 16px;
+    background: var(--surface-2);
   }
 
   .cipher-desc {
@@ -964,5 +966,21 @@ html[data-theme='dark'] .theme-toggle-sun {
 
   .titlebar-cipher {
     display: none;
+  }
+}
+
+/* Upright: one field under the other */
+@media (max-width: 767px) {
+  .io-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 44px auto;
+  }
+
+  .swap-col {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--border-2);
+    border-bottom: 1px solid var(--border-2);
+    height: 44px;
   }
 }
