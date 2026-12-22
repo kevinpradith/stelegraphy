@@ -23,6 +23,12 @@ breaking change and is called one here.
 
 ### Fixed
 
+- **The tool can be used on a phone.** The guide took 473 px of a page that was
+  as high as the screen and did not scroll, so the two text fields were left
+  32 px high or off the screen. Below 768 px, and on a phone on its side, the
+  page scrolls now: the tool comes first, each field shows four lines of text,
+  and the guide stands below. The fields use 16 px text there, so that Safari on
+  iOS no longer zooms in when one is tapped.
 - **The panel header no longer calls the transform a block cipher.** It read
   "Custom symmetric block cipher that outputs an encrypted ciphertext in Ancient
   Runes", so the same screen claimed encryption at the top while the sidebar

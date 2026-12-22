@@ -38,8 +38,6 @@ export default function CryptoApp() {
       <Titlebar />
 
       <div className="layout">
-        <Sidebar />
-
         <main className="main">
           {/* ── Panel header: title + mode toggle */}
           <div className="panel-header">
@@ -57,6 +55,8 @@ export default function CryptoApp() {
           {/* ── IO panels */}
           <IOGrid input={input} output={output} onInputChange={setInput} onSwap={handleSwap} />
         </main>
+
+        <Sidebar />
       </div>
     </div>
   )
