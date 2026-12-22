@@ -46,6 +46,14 @@ export default function Sidebar() {
 
       <div className="sidebar-footer">
         <span className="credit-label">Developed by</span>
+        <a
+          href="https://kevinpradith.cv"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="credit-link"
+        >
+          Kevin Praditiansyah
+        </a>
         <div className="credit-links">
           <a
             href="https://github.com/kevinpradith"
