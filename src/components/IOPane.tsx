@@ -11,6 +11,8 @@ interface IOPaneProps {
   problem?: string
 }
 
+const countOf = (n: number, thing: string) => `${n} ${thing}${n === 1 ? '' : 's'}`
+
 export default function IOPane({ id, label, value, placeholder, onChange, problem }: IOPaneProps) {
   const [copied, setCopied] = useState(false)
 
@@ -79,8 +81,8 @@ export default function IOPane({ id, label, value, placeholder, onChange, proble
 
       {/* ── Footer stats */}
       <div className="io-footer">
-        <span className="io-stat">{value.length} chars</span>
-        {onChange && <span className="io-stat">{wordCount} words</span>}
+        <span className="io-stat">{countOf(value.length, 'char')}</span>
+        {onChange && <span className="io-stat">{countOf(wordCount, 'word')}</span>}
       </div>
     </div>
   )
