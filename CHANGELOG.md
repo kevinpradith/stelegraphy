@@ -42,6 +42,11 @@ breaking change and is called one here.
 
 ### Security
 
+- **The headers refuse what the page never needed.** `eval` was allowed although
+  only the development build calls it. Plugins, a changed base address, forms and
+  inline handlers were not mentioned at all, and other sites could keep a handle
+  on this page or load its files. `X-XSS-Protection` is gone, because the filter
+  it switched no longer exists.
 - **Next.js 16.5.3.** 16.3.4 was exposed to a critical remote code execution in
   the `next/og` `ImageResponse` path and to several cache and response-header
   disclosure advisories. 16.5.2 closed eight more, one of which touches this
