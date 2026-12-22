@@ -31,7 +31,8 @@ breaking change and is called one here.
   iOS no longer zooms in when one is tapped.
 - **The small labels can be read.** Section names, counters and placeholders had
   a contrast of 1.9 to 2.8 to 1 against what is behind them. They have at least
-  4.6 to 1 now, in both themes and at every size.
+  4.6 to 1 now, in both themes and at every size. So does the note that a text
+  was copied, whose green had 2.1 to 1 in the light theme.
 - **The panel header no longer calls the transform a block cipher.** It read
   "Custom symmetric block cipher that outputs an encrypted ciphertext in Ancient
   Runes", so the same screen claimed encryption at the top while the sidebar
