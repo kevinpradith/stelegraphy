@@ -61,6 +61,7 @@ textarea {
   --text-1: #0e0e0d;
   --text-2: #5a5a58;
   --text-3: #6a6a67;
+  --text-done: #1a7f37;
 
   --active-bg: #0e0e0d;
   --active-fg: #f6f6f4;
@@ -107,6 +108,7 @@ textarea {
   --text-1: #f2f2f7;
   --text-2: #aeaeb2;
   --text-3: #98989d;
+  --text-done: #28c840;
 
   --active-bg: #f2f2f7;
   --active-fg: #1c1c1e;
@@ -799,7 +801,7 @@ html[data-theme='dark'] .theme-toggle-sun {
 }
 
 .io-action.is-copied {
-  color: #28c840;
+  color: var(--text-done);
 }
 
 .io-textarea {
