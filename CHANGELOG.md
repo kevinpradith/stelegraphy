@@ -29,6 +29,9 @@ breaking change and is called one here.
   page scrolls now: the tool comes first, each field shows four lines of text,
   and the guide stands below. The fields use 16 px text there, so that Safari on
   iOS no longer zooms in when one is tapped.
+- **The small labels can be read.** Section names, counters and placeholders had
+  a contrast of 1.9 to 2.8 to 1 against what is behind them. They have at least
+  4.6 to 1 now, in both themes and at every size.
 - **The panel header no longer calls the transform a block cipher.** It read
   "Custom symmetric block cipher that outputs an encrypted ciphertext in Ancient
   Runes", so the same screen claimed encryption at the top while the sidebar
