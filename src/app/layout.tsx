@@ -1,10 +1,23 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
-import { ThemeProvider } from '@/contexts/theme-context'
+import { BAR_COLOR, THEME_KEY } from '@/lib/theme'
 import './globals.css'
 
-/** Inline: set data-theme before paint to avoid flash (must match STORAGE_KEY + logic in theme-context). */
-const themeInitScript = `!function(){try{var k='stele-theme',t=localStorage.getItem(k),r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme=t;}else if(matchMedia('(prefers-color-scheme: dark)').matches){r.setAttribute('data-theme','dark');r.style.colorScheme='dark';}else{r.setAttribute('data-theme','light');r.style.colorScheme='light';}}catch(e){}}();`
+/**
+ * Decides the theme before the first paint, so the page does not flash the wrong
+ * one, and again whenever the system changes its own.
+ */
+const themeScript = `{
+  const system = matchMedia('(prefers-color-scheme: dark)')
+  const apply = () => {
+    let theme
+    try { theme = localStorage.getItem('${THEME_KEY}') } catch {}
+    if (theme !== 'light' && theme !== 'dark') theme = system.matches ? 'dark' : 'light'
+    document.documentElement.dataset.theme = theme
+  }
+  apply()
+  system.addEventListener('change', apply)
+}`
 
 // ─── Fonts (self-hosted by Next.js, no external requests at runtime) ──
 const inter = Inter({
@@ -82,8 +95,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#1C1C1E' },
-    { media: '(prefers-color-scheme: light)', color: '#F6F6F4' },
+    { media: '(prefers-color-scheme: dark)', color: BAR_COLOR.dark },
+    { media: '(prefers-color-scheme: light)', color: BAR_COLOR.light },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -98,8 +111,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <body>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <ThemeProvider>{children}</ThemeProvider>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {children}
       </body>
     </html>
   )

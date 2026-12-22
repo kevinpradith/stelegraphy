@@ -15,8 +15,8 @@ src/app/layout.tsx      the document: fonts, metadata, theme bootstrap
 src/app/page.tsx        a server component whose entire job is to mount CryptoApp
 src/app/globals.css     the design system: tokens, then components
 src/components/         the window
-src/contexts/           the theme provider
 src/lib/crypto.ts       the cipher
+src/lib/theme.ts        the names and colours of the two themes
 ```
 
 ## State, and where it lives
@@ -43,18 +43,17 @@ that something decodes back.
 
 ## Theme without a flash
 
-The theme is stored in `localStorage` under `stele-theme` and applied by
-`ThemeProvider`. React runs after hydration, though, and a page that paints in
-light and then switches to dark is worse than one that has no theme switch at all.
+`layout.tsx` carries one inline script that runs before the first paint. It takes
+the choice from `localStorage`, or the theme of the system where there is none,
+and writes it to `data-theme` on `<html>`. When the system changes its own, it does
+so again.
 
-So `layout.tsx` carries one inline script that runs before first paint: it reads
-`localStorage`, falls back to `prefers-color-scheme`, and sets `data-theme` and
-`color-scheme` on `<html>` directly. The provider then picks up the same value.
-The two must agree on the storage key and the fallback, which is why both say so
-in a comment.
+Everything else follows that attribute: the colours in `globals.css`, and
+`ThemeToggle`, which stores the choice and tells the browser what colour to give
+its own bar. The names both sides need are in `src/lib/theme.ts`.
 
-This is the one inline script on the page, and the reason the
-`Content-Security-Policy` below carries `'unsafe-inline'` for scripts.
+It is the only inline script this repository writes. Next.js adds its own, and
+the `Content-Security-Policy` below carries `'unsafe-inline'` for both.
 
 ## Headers
 

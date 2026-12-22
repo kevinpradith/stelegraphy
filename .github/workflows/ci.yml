@@ -58,3 +58,6 @@ jobs:
       - run: npm test
 
       - run: npm run build
+
+      # The page as somebody uses it, in the Chrome that is on the runner.
+      - run: npm run test:page

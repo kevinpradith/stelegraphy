@@ -1,23 +1,49 @@
 'use client'
 
-import { useTheme } from '@/contexts/theme-context'
+import { useEffect, useSyncExternalStore } from 'react'
+import { BAR_COLOR, THEME_KEY, type Theme } from '@/lib/theme'
+
+/** The theme stands on <html>, where the script in layout.tsx puts it. */
+const current = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+  return () => observer.disconnect()
+}
 
 /**
  * macOS-style appearance control: toggles light / dark while staying monochrome.
  */
 export default function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme()
-  const isDark = theme === 'dark'
-  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode'
+  const theme = useSyncExternalStore<Theme>(subscribe, current, () => 'light')
+  const other = theme === 'dark' ? 'light' : 'dark'
+  const label = `Switch to ${other} mode`
+
+  // The page names a colour for each theme of the system. A theme that was
+  // chosen here has to stand in both.
+  useEffect(() => {
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.setAttribute('content', BAR_COLOR[theme])
+    }
+  }, [theme])
+
+  const handleToggle = () => {
+    document.documentElement.dataset.theme = other
+    try {
+      localStorage.setItem(THEME_KEY, other)
+    } catch {
+      // Without storage the choice lasts until the page is closed.
+    }
+  }
 
   return (
     <button
       type="button"
       className="theme-toggle"
-      onClick={toggleTheme}
+      onClick={handleToggle}
       aria-label={label}
       title={label}
-      aria-pressed={isDark}
     >
       {/* Visibility follows html[data-theme] in CSS for no flash before hydrate */}
       <span className="theme-toggle-icon theme-toggle-sun" aria-hidden>
