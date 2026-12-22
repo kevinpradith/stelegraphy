@@ -530,7 +530,6 @@ html[data-theme='dark'] .theme-toggle-sun {
   padding-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 .credit-label {
@@ -548,10 +547,12 @@ html[data-theme='dark'] .theme-toggle-sun {
   gap: 6px;
 }
 
+/* 24px, the least WCAG 2.2 asks of a target with another one right below it */
 .credit-link {
   display: flex;
   align-items: center;
   gap: 5px;
+  min-height: 24px;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--text-2);

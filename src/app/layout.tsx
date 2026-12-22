@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     'visual cipher',
     'steganography',
   ],
-  authors: [{ name: 'Kevin Praditiansyah', url: 'https://github.com/kevinpradith' }],
+  authors: [{ name: 'Kevin Praditiansyah', url: 'https://kevinpradith.cv' }],
   creator: 'Kevin Praditiansyah',
   openGraph: {
     type: 'website',

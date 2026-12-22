@@ -20,6 +20,8 @@ breaking change and is called one here.
   runes and can never override Latin text. SIL Open Font License 1.1.
 - **Two screenshots of the running application** in the README, dark and light,
   captured from the built app in Chromium rather than mocked up.
+- **The guide says who made this.** "Developed by" was followed by two profile
+  links and no name. The name stands there now and opens the author's own site.
 
 ### Fixed
 
