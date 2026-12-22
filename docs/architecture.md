@@ -120,8 +120,8 @@ The font is under the SIL Open Font License 1.1, with the text beside it in
 ## Deployment
 
 Vercel, from `main`. `vercel.json` names the framework and the commands, and
-`cleanUrls` drops `.html` from paths. A push to `main` deploys to production; a
-pull request gets a preview URL.
+`cleanUrls` drops `.html` from paths. A pull request gets a preview URL, and
+merging it into `main`, which is the only way in, deploys to production.
 
 Nothing is required in the environment. `NEXT_PUBLIC_SITE_URL` is read in
 `layout.tsx` for the canonical and Open Graph URLs, and it is optional: without
