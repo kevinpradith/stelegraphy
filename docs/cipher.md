@@ -105,8 +105,9 @@ problem stops being one long cipher and becomes `n` trivial ones.
 The key is used as itself rather than stretched into a derived block, so the
 search space is the space of keys people type. Four lowercase letters is 456,976
 candidates; six is 300 million and still an afternoon. The check is cheap because
-a wrong key almost always produces something that is not valid UTF-8 after
-`decodeURIComponent`, which the code already treats as an error.
+phase 1 writes nothing but 72 characters: letters, digits, `-_.!~*'()` and `%`. A
+wrong key turns some of them into others, a space or a control character, and the
+first one of those rules the key out. The app tells a wrong key the same way.
 
 There is no key derivation function here, no salt and no work factor, so nothing
 makes a guess cost more than a fraction of a microsecond.

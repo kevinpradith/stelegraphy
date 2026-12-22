@@ -1,32 +1,22 @@
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 
 interface IOPaneProps {
   id: string
   label: string
   value: string
-  onChange: (value: string) => void
   placeholder: string
-  isReadonly: boolean
-  showWordCount?: boolean
-  showCopy?: boolean
+  /** Without it the pane shows a result: it can be copied, not changed. */
+  onChange?: (value: string) => void
+  /** Why there is no result. */
+  problem?: string
 }
 
-export default function IOPane({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-  isReadonly,
-  showWordCount,
-  showCopy,
-}: IOPaneProps) {
+export default function IOPane({ id, label, value, placeholder, onChange, problem }: IOPaneProps) {
   const [copied, setCopied] = useState(false)
 
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0
 
-  const handleCopy = useCallback(async () => {
-    if (!value) return
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value)
       setCopied(true)
@@ -34,7 +24,7 @@ export default function IOPane({
     } catch {
       // Clipboard API unavailable — silently fail
     }
-  }, [value])
+  }
 
   return (
     <div className="io-panel">
@@ -44,7 +34,7 @@ export default function IOPane({
           {label}
         </span>
 
-        {!isReadonly && (
+        {onChange ? (
           <button
             className="io-action"
             onClick={() => onChange('')}
@@ -53,9 +43,7 @@ export default function IOPane({
           >
             Clear
           </button>
-        )}
-
-        {showCopy && (
+        ) : (
           <button
             className={`io-action${copied ? ' is-copied' : ''}`}
             onClick={handleCopy}
@@ -67,15 +55,22 @@ export default function IOPane({
         )}
       </div>
 
+      {/* ── In the page even when empty: only then does a screen reader hear a text arrive in it */}
+      {!onChange && (
+        <p className="io-problem" role="status">
+          {problem}
+        </p>
+      )}
+
       {/* ── Textarea */}
       <textarea
-        className={`io-textarea${isReadonly ? ' is-output' : ''}`}
+        className={`io-textarea${onChange ? '' : ' is-output'}`}
         id={id}
         aria-labelledby={`${id}-label`}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        readOnly={isReadonly}
+        onChange={(e) => onChange?.(e.target.value)}
+        placeholder={problem ? '' : placeholder}
+        readOnly={!onChange}
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
@@ -85,7 +80,7 @@ export default function IOPane({
       {/* ── Footer stats */}
       <div className="io-footer">
         <span className="io-stat">{value.length} chars</span>
-        {showWordCount && <span className="io-stat">{wordCount} words</span>}
+        {onChange && <span className="io-stat">{wordCount} words</span>}
       </div>
     </div>
   )
