@@ -35,6 +35,12 @@ single quotes, no semicolons. `npm run format` writes it, and CI runs
 `format:check` rather than `format`, so a pull request is told what to run
 instead of having its diff rewritten underneath it.
 
+`main` takes nothing but pull requests, the maintainer's included. The checks
+have to pass on top of the current `main`, so a branch that has fallen behind is
+updated first, and a change by somebody else needs an approval. A fix comes with
+a test that fails without it. A tag that names a release cannot be moved or
+deleted.
+
 ## Touching the cipher
 
 `src/lib/crypto.ts` has tests in `test/crypto.test.ts`, and a change to the
@@ -70,11 +76,12 @@ nobody can tell apart later.
 
 ## Signed commits
 
-Commits on `main` are signed, with an SSH key rather than GPG: Git has supported
-it since 2.34, the key is an `ssh-ed25519` one GitHub verifies the same way, and
-there is no keyring to keep alive. The settings live in this repository rather
-than in a global config, so cloning it does not change how you commit anywhere
-else:
+A pull request is merged as one commit, so it should hold one change, and GitHub
+signs that commit. Signing your own as well is welcome. An SSH key is the easy
+way: Git has supported it since 2.34, GitHub verifies an `ssh-ed25519` key like a
+GPG one, and there is no keyring to keep alive. The settings below live in this
+repository rather than in a global config, so they do not change how you commit
+anywhere else:
 
 ```sh
 ssh-keygen -t ed25519 -C "you@example.com (stelegraphy signing)" -f ~/.ssh/id_ed25519_signing
