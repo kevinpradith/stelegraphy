@@ -174,8 +174,8 @@ one directive deliberately left loose, are in
 src/app/          the App Router: one route, one layout, the global stylesheet
 src/lib/crypto.ts the cipher, four phases, no imports
 src/components/   the window: title bar, sidebar, mode toggle, key bar, I/O panes
-src/contexts/     the theme provider, paired with the pre-paint script in layout.tsx
-test/             node:test over the cipher, no framework
+src/lib/theme.ts  the names and colours of the two themes
+test/             node:test over the cipher, and page.mjs over the page in Chrome
 public/fonts/     Noto Sans Runic, subset to the 64 glyphs the cipher uses
 docs/             the cipher in full, and the architecture
 docs/images/      the README's screenshots, kept out of public/ so they are not served
@@ -189,6 +189,7 @@ npm run lint
 npm run format:check   # npm run format writes it
 npm test
 npm run build
+npm run test:page      # plays the build in Chrome; CHROME_BIN names another one
 ```
 
 `npm test` compiles the cipher and its tests with `tsc` into `.test-build/` and
