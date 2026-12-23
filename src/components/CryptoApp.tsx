@@ -52,7 +52,7 @@ export default function CryptoApp() {
             <div className="panel-title-group">
               <h1 className="cipher-title">Stèlegraphy</h1>
               <p className="cipher-desc">
-                A repeating-key XOR over Base64, written out in 64 Elder Futhark runes.
+                A repeating-key XOR, then Base64, written out in 64 runes.
               </p>
             </div>
 
