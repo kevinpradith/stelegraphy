@@ -34,9 +34,10 @@ breaks either claim is a vulnerability here:
 - Any path by which the input, the output or the Master Key reaches the network.
   Once the page has loaded it asks for one more file, the font of the runes, when
   the first ones are shown. Any other request is a finding.
-- A way past the `Content-Security-Policy` in `next.config.ts`, which refuses every
-  request to another site, also to a dependency that was compromised. The same
-  applies to the framing, referrer and permissions headers beside it.
+- A request to another site that gets past the `Content-Security-Policy` in
+  `next.config.ts`. Two ways that no policy closes today are
+  [known already](docs/architecture.md#what-the-policy-does-not-stop). The framing,
+  referrer and permissions headers beside it count as well.
 - Cross-site scripting through anything typed into the input or key boxes, or
   through anything pasted into the output box before it is swapped back.
 - A way to make the theme bootstrap script in `src/app/layout.tsx` execute

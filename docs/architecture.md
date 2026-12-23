@@ -64,7 +64,7 @@ Set in `next.config.ts`, applied to every route.
 
 | Header                         | Value                                                                                                                                                                              | Why                                                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `Content-Security-Policy`      | `default-src`, `connect-src` and `font-src` at `'self'`, `img-src 'self' data:`, and `'none'` for `object-src`, `base-uri`, `form-action`, `frame-ancestors` and `script-src-attr` | No request from the page to any other site                |
+| `Content-Security-Policy`      | `default-src`, `connect-src` and `font-src` at `'self'`, `img-src 'self' data:`, and `'none'` for `object-src`, `base-uri`, `form-action`, `frame-ancestors` and `script-src-attr` | The browser refuses requests to any other site            |
 | `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                                                                                      | A page that opened this one gets no handle on it          |
 | `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                                                                                      | No other site can load these files into its own page      |
 | `X-Frame-Options`              | `DENY`                                                                                                                                                                             | Clickjacking, for browsers that predate `frame-ancestors` |
@@ -83,9 +83,21 @@ runs nothing, because `script-src-attr` is closed. `npm run dev` adds
 it. Fonts are self-hosted rather than fetched from a font CDN, so `font-src
 'self'` holds without exceptions and no request announces a visit.
 
-What the policy does not stop is a script that sends the whole tab to another
-address, with the text in it. A dependency gone bad could do that, though not
-without the reader seeing the page go.
+### What the policy does not stop
+
+A script that already runs in the page, one from a dependency gone bad for instance,
+has two ways left to pass the text on:
+
+- **It can send the whole tab to another address,** with the text in it. The reader
+  sees the page go.
+- **It can open a WebRTC connection.** The server it asks for on the way learns what
+  the script puts into the request, and nothing shows. A
+  [draft of the standard](https://w3c.github.io/webappsec-csp/#directive-webrtc) has
+  a directive for this, which Chrome 159 does not know yet.
+
+Both were tried on the hosted page in December 2026. So the policy is the second
+lock. The first is that no code here sends the text anywhere, and that every
+dependency is pinned to one version and its hash in `package-lock.json`.
 
 ## The runes need a font, and most systems have none
 
