@@ -63,9 +63,10 @@ loaded it asks its own server for one more file, the font of the runes, and for
 nothing else: no analytics, no API, no font service. The browser remembers the
 theme you chose, and that is all it remembers.
 
-The page is also sent with a policy that refuses requests to any other site, so a
-dependency gone bad cannot quietly pass the text on.
-[docs/architecture.md](docs/architecture.md#headers) says what it does not stop.
+The page is also sent with a policy under which the browser refuses requests to any
+other site. That is a second lock and not a guarantee:
+[docs/architecture.md](docs/architecture.md#what-the-policy-does-not-stop) says what
+gets past it.
 
 ## What it leaves out
 

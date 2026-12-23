@@ -58,9 +58,9 @@ breaking change and is called one here.
   page no longer promise a cryptography tool either, and it names its own address, so
   that a search engine does not list a copy of it under another one.
 - **The documents say what is true.** A host for plain files cannot serve the
-  build, the policy of the page does not stop a script from sending the whole tab
-  elsewhere, and all keys of six letters take seconds to try, not an afternoon. The
-  README has 4 KB instead of 11.
+  build. The policy of the page does not stop a script from sending the whole tab
+  elsewhere, nor from opening a WebRTC connection. All keys of six letters take
+  seconds to try, not an afternoon. The README has 4 KB instead of 11.
 - **The tool can be used on a phone.** The guide took 473 px of a page that was
   as high as the screen and did not scroll, so the two text fields were left
   32 px high or off the screen. Below 768 px, and on a phone on its side, the
