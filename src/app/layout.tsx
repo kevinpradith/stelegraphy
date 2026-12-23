@@ -42,55 +42,33 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
       : 'https://stelegraphy.kevinpradith.my.id'
 
 // ─── SEO Metadata ────────────────────────────────────────────
+// Next.js gives the title, the description and the picture to Open Graph and Twitter too.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: 'Stèlegraphy — Visual Cipher & Cryptography Tool',
-    template: '%s | Stèlegraphy',
-  },
+  title: 'Stèlegraphy: turn text into runes and back',
   description:
-    'A minimal, macOS-inspired cryptography tool designed specifically for the visual Stèlegraphy cipher. Encode and decode ancient rune-like glyphs entirely in your browser.',
-  keywords: [
-    'cryptography',
-    'cipher',
-    'encoder',
-    'decoder',
-    'stelegraphy',
-    'ancient runes cipher',
-    'visual cipher',
-    'steganography',
-  ],
+    'Turn a message into runes and back with a key, entirely in your browser. A toy cipher: it makes text look secret, not be secret.',
+  keywords: ['stelegraphy', 'runes', 'cipher', 'xor', 'vigenère', 'encoder', 'decoder'],
   authors: [{ name: 'Kevin Praditiansyah', url: 'https://kevinpradith.cv' }],
   creator: 'Kevin Praditiansyah',
+  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: siteUrl,
-    title: 'Stèlegraphy — Visual Cipher & Cryptography Tool',
-    description:
-      'A minimal, macOS-inspired cryptography tool designed specifically for the visual Stèlegraphy cipher. Encode and decode ancient rune-like glyphs entirely in your browser.',
     siteName: 'Stèlegraphy',
     images: [
       {
         url: '/opengraph/stelegraphy.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Stèlegraphy Preview',
+        width: 1920,
+        height: 960,
+        alt: 'Stèlegraphy',
         type: 'image/webp',
       },
     ],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Stèlegraphy — Visual Cipher & Cryptography Tool',
-    description:
-      'A minimal, macOS-inspired cryptography tool designed specifically for the visual Stèlegraphy cipher. Encode and decode ancient rune-like glyphs entirely in your browser.',
-    images: ['/opengraph/stelegraphy.webp'],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: 'summary_large_image' },
+  robots: { index: true, follow: true },
 }
 
 export const viewport: Viewport = {

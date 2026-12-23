@@ -4,9 +4,9 @@
    ══════════════════════════════════════════════════════════════ */
 
 /* ─── Runic face ────────────────────────────────────────────────
-   The output of this cipher is Elder Futhark, and most systems have no
-   font for it: Linux and Android ship none by default, so the runes
-   arrive as empty boxes. Noto Sans Runic, subset to the 64 glyphs the
+   The output of this cipher is runes, and most systems have no font
+   for them: Linux and Android ship none by default, so they arrive as
+   empty boxes. Noto Sans Runic, subset to the 64 glyphs the
    cipher uses plus the padding mark, is 2.4 KB and self-hosted, so no
    request leaves the origin and the CSP needs no exception.
    SIL Open Font License 1.1, text in public/fonts/OFL.txt. */

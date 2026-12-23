@@ -6,7 +6,7 @@
  *   1. Serialization        plaintext -> URI-safe UTF-8, so any codepoint survives
  *   2. XOR masking          every byte XORed against a repeating Master Key
  *   3. Base64 normalization arbitrary bytes -> a known 64-character alphabet
- *   4. Runic translation    those 64 characters -> 64 Elder Futhark runes
+ *   4. Runic translation    those 64 characters -> 64 runes
  *
  * Phase 2 is a Vigenere cipher over bytes and phases 3 and 4 are public
  * encodings, so this obscures text rather than protecting it. See docs/cipher.md

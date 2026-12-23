@@ -24,9 +24,7 @@ export default function Sidebar() {
           <div className="guide-step-num">3</div>
           <div className="guide-step-body">
             <strong>Runic Translation</strong>
-            <p>
-              Each Base64 character maps to one of 64 Elder Futhark runes, one glyph per character.
-            </p>
+            <p>Each Base64 character maps to one of 64 runes, one glyph per character.</p>
           </div>
         </div>
 

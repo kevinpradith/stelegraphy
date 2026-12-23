@@ -10,13 +10,16 @@ it as a single client component. There is no API route, no server action, no
 database and no runtime. `npm run build` produces `/` and `/_not-found`, both
 static, and the deployed copy is those files on a CDN.
 
-```
+```text
 src/app/layout.tsx      the document: fonts, metadata, theme bootstrap
 src/app/page.tsx        a server component whose entire job is to mount CryptoApp
 src/app/globals.css     the design system: tokens, then components
 src/components/         the window
 src/lib/crypto.ts       the cipher
 src/lib/theme.ts        the names and colours of the two themes
+test/                   node:test over the cipher, and page.mjs over the page in Chrome
+public/fonts/           the font of the runes
+docs/images/            the README's pictures, kept out of public/ so they are not served
 ```
 
 ## State, and where it lives
@@ -59,15 +62,15 @@ the `Content-Security-Policy` below carries `'unsafe-inline'` for both.
 
 Set in `next.config.ts`, applied to every route.
 
-| Header                         | Value                                                                                                                                                                              | Why                                                                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Content-Security-Policy`      | `default-src`, `connect-src` and `font-src` at `'self'`, `img-src 'self' data:`, and `'none'` for `object-src`, `base-uri`, `form-action`, `frame-ancestors` and `script-src-attr` | The page cannot reach another origin, so the text cannot leave the tab |
-| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                                                                                      | A page that opened this one gets no handle on it                       |
-| `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                                                                                      | No other site can load these files into its own page                   |
-| `X-Frame-Options`              | `DENY`                                                                                                                                                                             | Clickjacking, for browsers that predate `frame-ancestors`              |
-| `X-Content-Type-Options`       | `nosniff`                                                                                                                                                                          | No MIME sniffing                                                       |
-| `Referrer-Policy`              | `strict-origin-when-cross-origin`                                                                                                                                                  | An outbound link learns the origin, never the path                     |
-| `Permissions-Policy`           | `camera=(), microphone=(), geolocation=()`                                                                                                                                         | Nothing here needs any of the three                                    |
+| Header                         | Value                                                                                                                                                                              | Why                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `Content-Security-Policy`      | `default-src`, `connect-src` and `font-src` at `'self'`, `img-src 'self' data:`, and `'none'` for `object-src`, `base-uri`, `form-action`, `frame-ancestors` and `script-src-attr` | The browser refuses requests to any other site            |
+| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                                                                                      | A page that opened this one gets no handle on it          |
+| `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                                                                                      | No other site can load these files into its own page      |
+| `X-Frame-Options`              | `DENY`                                                                                                                                                                             | Clickjacking, for browsers that predate `frame-ancestors` |
+| `X-Content-Type-Options`       | `nosniff`                                                                                                                                                                          | No MIME sniffing                                          |
+| `Referrer-Policy`              | `strict-origin-when-cross-origin`                                                                                                                                                  | An outbound link learns the origin, never the path        |
+| `Permissions-Policy`           | `camera=(), microphone=(), geolocation=()`                                                                                                                                         | Nothing here needs any of the three                       |
 
 `script-src` carries `'unsafe-inline'`, which is the one place this is looser
 than it looks. Next.js needs it for the hydration data, and the theme script above
@@ -80,14 +83,30 @@ runs nothing, because `script-src-attr` is closed. `npm run dev` adds
 it. Fonts are self-hosted rather than fetched from a font CDN, so `font-src
 'self'` holds without exceptions and no request announces a visit.
 
+### What the policy does not stop
+
+A script that already runs in the page, one from a dependency gone bad for instance,
+has two ways left to pass the text on:
+
+- **It can send the whole tab to another address,** with the text in it. The reader
+  sees the page go.
+- **It can open a WebRTC connection.** The server it asks for on the way learns what
+  the script puts into the request, and nothing shows. A
+  [draft of the standard](https://w3c.github.io/webappsec-csp/#directive-webrtc) has
+  a directive for this, which Chrome 159 does not know yet.
+
+Both were tried on the hosted page in December 2026. So the policy is the second
+lock. The first is that no code here sends the text anywhere, and that every
+dependency is pinned to one version and its hash in `package-lock.json`.
+
 ## The runes need a font, and most systems have none
 
-Elder Futhark lives at U+16A0 to U+16F8, and nothing guarantees a reader has a
-face for it. Windows has Segoe UI Historic and macOS has coverage, but a stock
-Linux or Android system has neither, and there the entire output of this cipher
-arrives as a row of empty boxes: the one thing the app exists to show.
+Nothing guarantees that a reader has a font with runes. Windows has Segoe UI
+Historic and macOS has coverage, but a stock Linux or Android system has neither,
+and there the entire output of this cipher arrives as a row of empty boxes: the one
+thing the app exists to show.
 
-So the block travels with the page. `public/fonts/noto-sans-runic-subset.woff2`
+So the runes travel with the page. `public/fonts/noto-sans-runic-subset.woff2`
 is Noto Sans Runic cut down to the 64 glyphs the table uses plus the padding
 mark, which is 2.4 KB, and `globals.css` declares it with
 `unicode-range: U+16A0-16DF, U+16EB`. That range is what keeps it honest: the
@@ -110,15 +129,14 @@ it the build falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`,
 then the production domain. Set it only when serving from a domain Vercel does
 not know about.
 
-Any static host works. `npm run build` and `npm start` serve the same output
-behind Node, and the headers above come from `next.config.ts` rather than from
-Vercel's configuration, so they survive the move.
+Any host that runs Node works too. `npm run build` and `npm start` serve the same
+page, and the headers above come along, because they are in `next.config.ts` and
+not in Vercel's settings. A host for plain files is not enough: the build makes no
+folder of finished pages, and nothing would send the headers.
 
-### A custom domain
-
-Add it under Settings, Domains, then point DNS at Vercel: `A` at `76.76.21.21`
-for an apex, or `CNAME` to `cname.vercel-dns.com` for a subdomain. The
-certificate is issued automatically once the record resolves.
+A domain of your own goes under Settings, Domains.
+[Vercel's guide](https://vercel.com/docs/domains/working-with-domains/add-a-domain)
+says which DNS record it needs.
 
 ## Checking a deployment
 
