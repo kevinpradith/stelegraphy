@@ -138,7 +138,7 @@ it has been broken since the nineteenth century:
   milliseconds, without the rest.
 - **A short key is simply brute-forced.** The key space is the key, not a derived
   block, so a four-character lowercase key is under half a million tries against
-  a check as cheap as "does the result decode as UTF-8".
+  a check as cheap as "could phase 1 have written this".
 
 Two more properties fall out of the construction, and each matters on its own:
 
@@ -173,11 +173,8 @@ one directive deliberately left loose, are in
 ```
 src/app/          the App Router: one route, one layout, the global stylesheet
 src/lib/crypto.ts the cipher, four phases, no imports
-src/lib/ciphers.ts the registry the sidebar and the title bar read
-src/lib/process.ts dispatch by cipher id and mode, exhaustive over CipherId
 src/components/   the window: title bar, sidebar, mode toggle, key bar, I/O panes
 src/contexts/     the theme provider, paired with the pre-paint script in layout.tsx
-src/types/        the shared types, and the union that keeps the dispatch honest
 test/             node:test over the cipher, no framework
 public/fonts/     Noto Sans Runic, subset to the 64 glyphs the cipher uses
 docs/             the cipher in full, and the architecture
@@ -205,11 +202,7 @@ what to run instead of having its diff rewritten underneath it.
 
 ## Deliberate limits
 
-- **One cipher.** The registry in `src/lib/ciphers.ts` and the union in
-  `src/types/index.ts` are shaped for several, and the dispatch switch is
-  exhaustive so a second one cannot be half-added. There is still only one,
-  because the sidebar of a tool with one item is honest and a plugin architecture
-  for a single plugin is not.
+- **One cipher.** There is no list to choose from and no layer for more of them.
 - **No file input.** Text in a box, runes in a box. A file would mean reading
   bytes that are not text, and the whole point of phase 1 is that the input is
   text.

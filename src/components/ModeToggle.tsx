@@ -1,4 +1,4 @@
-import type { Mode } from '@/types'
+export type Mode = 'encrypt' | 'decrypt'
 
 interface ModeToggleProps {
   mode: Mode

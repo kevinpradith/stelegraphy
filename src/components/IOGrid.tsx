@@ -4,11 +4,12 @@ import SwapButton from './SwapButton'
 interface IOGridProps {
   input: string
   output: string
+  problem: string
   onInputChange: (value: string) => void
   onSwap: () => void
 }
 
-export default function IOGrid({ input, output, onInputChange, onSwap }: IOGridProps) {
+export default function IOGrid({ input, output, problem, onInputChange, onSwap }: IOGridProps) {
   return (
     <div className="io-grid">
       <IOPane
@@ -17,8 +18,6 @@ export default function IOGrid({ input, output, onInputChange, onSwap }: IOGridP
         value={input}
         onChange={onInputChange}
         placeholder="Type or paste text here…"
-        isReadonly={false}
-        showWordCount
       />
 
       <div className="swap-col">
@@ -29,10 +28,8 @@ export default function IOGrid({ input, output, onInputChange, onSwap }: IOGridP
         id="io-output"
         label="Output"
         value={output}
-        onChange={() => {}}
+        problem={problem}
         placeholder="Output appears here…"
-        isReadonly
-        showCopy
       />
     </div>
   )

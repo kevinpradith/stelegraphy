@@ -27,9 +27,11 @@ test('the ciphertext is runes and nothing else', () => {
   assert.match(stelegraphyEncrypt('The quick brown fox. 12345!', 'k'), RUNES)
 })
 
-test('the wrong key does not give the message back', () => {
-  const out = stelegraphyEncrypt('Attack at dawn.', 'right')
-  assert.notEqual(stelegraphyDecrypt(out, 'wrong'), 'Attack at dawn.')
+test('the wrong key is refused, also when it would decode to something', () => {
+  const runes = stelegraphyEncrypt('The boat leaves the harbour at six.', 'rune')
+  for (const wrong of ['wrong', 'Rune', 'runes', 'run', 'tune', '']) {
+    assert.throws(() => stelegraphyDecrypt(runes, wrong), `the key "${wrong}" gives a message`)
+  }
 })
 
 test('an empty key falls back to the default rather than dividing by zero', () => {
@@ -68,6 +70,17 @@ test('empty input stays empty in both directions', () => {
   assert.equal(stelegraphyDecrypt('', 'k'), '')
 })
 
-test('input that is not runes is refused rather than thrown', () => {
-  assert.match(stelegraphyDecrypt('not runes at all', 'k'), /^Decryption Error:/)
+test('input that is not runes is refused', () => {
+  assert.throws(() => stelegraphyDecrypt('not runes at all', 'k'))
+})
+
+test('runes come back out of a message that broke the line', () => {
+  const runes = stelegraphyEncrypt('Attack at dawn.', 'k')
+  // With a non-breaking space at the end, because atob drops the ordinary kind only.
+  const pasted = ` ${runes.slice(0, 9)}\n${runes.slice(9)}\n\u00a0`
+  assert.equal(stelegraphyDecrypt(pasted, 'k'), 'Attack at dawn.')
+})
+
+test('half a character is refused', () => {
+  assert.throws(() => stelegraphyEncrypt('\ud83d', 'k'), URIError)
 })

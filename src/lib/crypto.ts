@@ -13,31 +13,16 @@
  * for how it is broken and README.md for what that means. It is a toy.
  */
 
-const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-const RUNE_CHARS = 'ᚠᚡᚢᚣᚤᚥᚦᚧᚨᚩᚪᚫᚬᚭᚮᚯᚰᚱᚲᚳᚴᚵᚶᚷᚸᚹᚺᚻᚼᚽᚾᚿᛀᛁᛂᛃᛄᛅᛆᛇᛈᛉᛊᛋᛌᛍᛎᛏᛐᛑᛒᛓᛔᛕᛖᛗᛘᛙᛚᛛᛜᛝᛞᛟ'
-
-/** Base64 pads with '='; the rune alphabet has 64 slots, so padding needs a 65th glyph. */
-const PAD_RUNE = '᛫'
+/** Base64's 64 characters and the '=' it pads with, and the rune for each of the 65. */
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='
+const RUNES = 'ᚠᚡᚢᚣᚤᚥᚦᚧᚨᚩᚪᚫᚬᚭᚮᚯᚰᚱᚲᚳᚴᚵᚶᚷᚸᚹᚺᚻᚼᚽᚾᚿᛀᛁᛂᛃᛄᛅᛆᛇᛈᛉᛊᛋᛌᛍᛎᛏᛐᛑᛒᛓᛔᛕᛖᛗᛘᛙᛚᛛᛜᛝᛞᛟ᛫'
 
 /** Used when the key box is left empty, so the app still round-trips. */
 const DEFAULT_KEY = 'stele'
 
-function b64ToRunes(b64: string): string {
-  return b64.replace(/./g, (char) => {
-    if (char === '=') return PAD_RUNE
-    const idx = B64_CHARS.indexOf(char)
-    return idx >= 0 ? RUNE_CHARS[idx] : char
-  })
-}
-
-function runesToB64(runes: string): string {
-  return Array.from(runes.trim())
-    .map((char) => {
-      if (char === PAD_RUNE) return '='
-      const idx = RUNE_CHARS.indexOf(char)
-      return idx >= 0 ? B64_CHARS[idx] : char
-    })
-    .join('')
+/** Writes each character of one alphabet as its twin in the other, and leaves the rest alone. */
+function translate(text: string, from: string, to: string): string {
+  return Array.from(text, (char) => to[from.indexOf(char)] ?? char).join('')
 }
 
 /**
@@ -49,29 +34,23 @@ function runesToB64(runes: string): string {
  * Masking costs nothing here because the input is URI-encoded and so already ASCII.
  */
 function xorWithKey(text: string, key: string): string {
-  return Array.from(text)
-    .map((char, i) =>
-      String.fromCharCode(char.charCodeAt(0) ^ (key.charCodeAt(i % key.length) & 0xff)),
-    )
-    .join('')
+  const mask = key || DEFAULT_KEY
+  return Array.from(text, (char, i) =>
+    String.fromCharCode(char.charCodeAt(0) ^ (mask.charCodeAt(i % mask.length) & 0xff)),
+  ).join('')
 }
 
+/** Throws when a character is cut in half, which is the one thing that has no UTF-8. */
 export function stelegraphyEncrypt(text: string, key: string): string {
-  if (!text) return ''
-  try {
-    return b64ToRunes(btoa(xorWithKey(encodeURIComponent(text), key || DEFAULT_KEY)))
-  } catch (err) {
-    return `Encryption Error: ${err instanceof Error ? err.message : String(err)}`
-  }
+  return translate(btoa(xorWithKey(encodeURIComponent(text), key)), BASE64, RUNES)
 }
 
-export function stelegraphyDecrypt(text: string, key: string): string {
-  if (!text) return ''
-  try {
-    return decodeURIComponent(xorWithKey(atob(runesToB64(text)), key || DEFAULT_KEY))
-  } catch {
-    // A wrong key and a damaged input fail the same way, and neither is worth
-    // distinguishing: both mean the runes on screen did not come back.
-    return 'Decryption Error: Invalid Runic ciphertext or incorrect Master Key.'
-  }
+/** Throws when no message comes out: the key is a different one, or the input is damaged. */
+export function stelegraphyDecrypt(runes: string, key: string): string {
+  const serialized = xorWithKey(atob(translate(runes.trim(), RUNES, BASE64)), key)
+  const text = decodeURIComponent(serialized)
+  // A wrong key often decodes all the same. What it leaves is not what phase 1
+  // writes, though: a space, for one, would have been %20.
+  if (encodeURIComponent(text) !== serialized) throw new RangeError('Not a serialized message')
+  return text
 }

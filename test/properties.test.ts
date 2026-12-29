@@ -19,8 +19,6 @@ const anyText = fc.oneof(text('grapheme-ascii'), text('binary'))
 /** Also cuts characters in two, which a paste out of a broken program can do. */
 const brokenText = text(fc.nat({ max: 0xffff }).map((unit) => String.fromCharCode(unit)))
 
-const runes = text(fc.constantFrom(...'ᚠᚡᚢᚣᚤᚥᚦᚧᚨᚩᛞᛟ᛫ '))
-
 test('every message comes back through the key it went in with', () => {
   fc.assert(
     fc.property(anyText, fc.oneof(anyText, brokenText), (text, key) => {
@@ -39,13 +37,18 @@ test('what comes out is runes, four for every three bytes that went in', () => {
   )
 })
 
-test('nothing typed or pasted makes either direction throw', () => {
-  const anything = fc.oneof(anyText, brokenText, runes)
+test('another key gives nothing, or what it would have written as the same runes', () => {
   fc.assert(
-    fc.property(anything, anything, (text, key) => {
-      assert.equal(typeof stelegraphyEncrypt(text, key), 'string')
-      assert.equal(typeof stelegraphyDecrypt(text, key), 'string')
+    fc.property(anyText, anyText, anyText, (text, key, other) => {
+      const runes = stelegraphyEncrypt(text, key)
+      let message
+      try {
+        message = stelegraphyDecrypt(runes, other)
+      } catch {
+        return
+      }
+      assert.equal(stelegraphyEncrypt(message, other), runes)
     }),
-    { numRuns: 500 },
+    { numRuns: 1000 },
   )
 })

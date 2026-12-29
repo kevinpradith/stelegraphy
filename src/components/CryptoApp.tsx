@@ -1,14 +1,27 @@
 'use client'
 
-import { useState, useCallback } from 'react'
-import { CIPHERS } from '@/lib/ciphers'
-import { process } from '@/lib/process'
-import type { CipherId, Mode } from '@/types'
+import { useState } from 'react'
+import { stelegraphyDecrypt, stelegraphyEncrypt } from '@/lib/crypto'
 import Titlebar from './Titlebar'
 import Sidebar from './Sidebar'
-import ModeToggle from './ModeToggle'
+import ModeToggle, { type Mode } from './ModeToggle'
 import ParamsBar from './ParamsBar'
 import IOGrid from './IOGrid'
+
+/** What the output says when there is nothing to show. */
+const REFUSED: Record<Mode, string> = {
+  encrypt: 'A character in this text is cut in half, so it cannot be written in runes.',
+  decrypt: 'No message comes out. Check the key, and whether the runes are complete.',
+}
+
+function convert(mode: Mode, input: string, key: string) {
+  const run = mode === 'encrypt' ? stelegraphyEncrypt : stelegraphyDecrypt
+  try {
+    return { output: run(input, key), problem: '' }
+  } catch {
+    return { output: '', problem: REFUSED[mode] }
+  }
+}
 
 /**
  * CryptoApp — the single interactive entry point.
@@ -16,22 +29,17 @@ import IOGrid from './IOGrid'
  * child components inherit the client context without needing their own directive.
  */
 export default function CryptoApp() {
-  const [selected] = useState<CipherId>('stelegraphy')
   const [mode, setMode] = useState<Mode>('encrypt')
   const [input, setInput] = useState('')
   const [key, setKey] = useState('')
 
   // Derived state
-  const cipher = CIPHERS.find((c) => c.id === selected)!
-  const output = input ? process(selected, input, mode, { key }) : ''
+  const { output, problem } = convert(mode, input, key)
 
-  const handleSwap = useCallback(() => {
-    if (!output) return
+  const handleSwap = () => {
     setInput(output)
-    if (!cipher.symmetric) {
-      setMode((m) => (m === 'encrypt' ? 'decrypt' : 'encrypt'))
-    }
-  }, [cipher.symmetric, output])
+    setMode(mode === 'encrypt' ? 'decrypt' : 'encrypt')
+  }
 
   return (
     <div className="app">
@@ -42,18 +50,25 @@ export default function CryptoApp() {
           {/* ── Panel header: title + mode toggle */}
           <div className="panel-header">
             <div className="panel-title-group">
-              <h1 className="cipher-title">{cipher.label}</h1>
-              <p className="cipher-desc">{cipher.description}</p>
+              <h1 className="cipher-title">Stèlegraphy</h1>
+              <p className="cipher-desc">
+                A repeating-key XOR over Base64, written out in 64 Elder Futhark runes.
+              </p>
             </div>
 
-            {!cipher.symmetric && <ModeToggle mode={mode} onChange={setMode} />}
+            <ModeToggle mode={mode} onChange={setMode} />
           </div>
 
-          {/* ── Optional params (key) */}
-          {cipher.needsKey && <ParamsBar cipher={cipher} keyValue={key} onKeyChange={setKey} />}
+          <ParamsBar keyValue={key} onKeyChange={setKey} />
 
           {/* ── IO panels */}
-          <IOGrid input={input} output={output} onInputChange={setInput} onSwap={handleSwap} />
+          <IOGrid
+            input={input}
+            output={output}
+            problem={problem}
+            onInputChange={setInput}
+            onSwap={handleSwap}
+          />
         </main>
 
         <Sidebar />

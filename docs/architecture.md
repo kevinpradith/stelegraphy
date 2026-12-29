@@ -16,48 +16,30 @@ src/app/page.tsx        a server component whose entire job is to mount CryptoAp
 src/app/globals.css     the design system: tokens, then components
 src/components/         the window
 src/contexts/           the theme provider
-src/lib/                the cipher, the registry, the dispatch
-src/types/              the shared types
+src/lib/crypto.ts       the cipher
 ```
 
 ## State, and where it lives
 
-`CryptoApp` is the only stateful component and holds four values: the selected
-cipher, the mode, the input text and the key. Everything below it is a
-presentational component taking props.
+`CryptoApp` holds three values: the mode, the input text and the key. The mode
+switch, the key bar and the two panes below it take props. A pane remembers one
+thing of its own, for a moment: that its text was copied.
 
 There is no `output` state. The output is derived on every render:
 
 ```tsx
-const output = input ? process(selected, input, mode, { key }) : ''
+const { output, problem } = convert(mode, input, key)
 ```
 
-The cipher is a few hundred microseconds of string work on any realistic input,
-so deriving it is cheaper than the bookkeeping of keeping two pieces of state in
-step, and it cannot go stale. If a heavier cipher ever lands here, that is the
-line to reconsider, and `useMemo` is the smallest change that would fix it.
+The cipher takes one to two milliseconds for 10,000 characters, so deriving the
+output is cheaper than keeping two pieces of state in step, and it cannot go
+stale.
+
+When nothing comes out, because the key is wrong or a character in the text is
+cut in half, `problem` says so, `output` stays empty, and Copy and Swap are off.
 
 `Swap` moves the output into the input and flips the mode, which is how you check
 that something decodes back.
-
-## Dispatch
-
-`src/lib/process.ts` switches on the cipher id, with a `never` assignment in the
-default branch:
-
-```ts
-default: {
-  const _never: never = id
-  return _never
-}
-```
-
-Adding a member to `CipherId` without handling it is then a typecheck failure
-rather than a silent fall-through. That is the whole reason the union exists for
-what is currently one cipher: it makes a second one impossible to half-add.
-
-`src/lib/ciphers.ts` is the registry the sidebar and the title bar read, so
-labels and placeholder text are declared once rather than typed into JSX twice.
 
 ## Theme without a flash
 
