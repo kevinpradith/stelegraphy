@@ -162,7 +162,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--text-2);
   outline-offset: 1px;
   border-radius: var(--r-xs);
 }
@@ -785,6 +785,12 @@ html[data-theme='dark'] .theme-toggle-sun {
 
 .io-textarea.is-output {
   color: var(--text-2);
+}
+
+/* Nothing blinks in a field that takes no text, so it needs the ring the others have */
+.io-textarea.is-output:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: -2px;
 }
 
 /* Stands where the output would start, and takes no room while it is empty */
