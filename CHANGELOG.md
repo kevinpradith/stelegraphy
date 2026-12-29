@@ -12,6 +12,9 @@ breaking change and is called one here.
 
 ### Added
 
+- **The page is tested in a browser.** `npm run test:page` plays the build in
+  Chrome: a message into runes and back, a wrong key, both themes with and without
+  storage, and that no request goes anywhere else. CI runs it too.
 - **The runes ship with the page.** Elder Futhark is not in the default font
   set of a stock Linux or Android system, so the entire output of the cipher
   arrived there as empty boxes. Noto Sans Runic, subset to the 64 glyphs the
@@ -38,6 +41,10 @@ breaking change and is called one here.
   in 100 are refused. The error used to stand in the output box like a result, so
   Copy took it and Swap put it in the place of the runes. It is a note now, and
   both buttons are off.
+- **The bar of the browser follows the chosen theme.** `theme-color`, which a phone
+  paints that bar with, stayed light when the dark theme was chosen on a light
+  system. And where storage is blocked, the page no longer starts in the light
+  theme before it turns dark.
 - **The tool can be used on a phone.** The guide took 473 px of a page that was
   as high as the screen and did not scroll, so the two text fields were left
   32 px high or off the screen. Below 768 px, and on a phone on its side, the
