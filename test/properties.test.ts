@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { stelegraphyDecrypt, stelegraphyEncrypt } from '../src/lib/crypto.js'
 
 /** Up to 200 characters, and not only the short ones fast-check prefers. */
@@ -19,16 +19,16 @@ const anyText = fc.oneof(text('grapheme-ascii'), text('binary'))
 /** Also cuts characters in two, which a paste out of a broken program can do. */
 const brokenText = text(fc.nat({ max: 0xffff }).map((unit) => String.fromCharCode(unit)))
 
-test('every message comes back through the key it went in with', () => {
-  fc.assert(
+test('every message comes back through the key it went in with', async () => {
+  await fc.assert(
     fc.property(anyText, fc.oneof(anyText, brokenText), (text, key) => {
       assert.equal(stelegraphyDecrypt(stelegraphyEncrypt(text, key), key), text)
     }),
   )
 })
 
-test('what comes out is runes, four for every three bytes that went in', () => {
-  fc.assert(
+test('what comes out is runes, four for every three bytes that went in', async () => {
+  await fc.assert(
     fc.property(anyText, anyText, (text, key) => {
       const out = stelegraphyEncrypt(text, key)
       assert.match(out, /^[ᚠ-ᛟ]*᛫{0,2}$/)
@@ -37,8 +37,8 @@ test('what comes out is runes, four for every three bytes that went in', () => {
   )
 })
 
-test('another key gives nothing, or what it would have written as the same runes', () => {
-  fc.assert(
+test('another key gives nothing, or what it would have written as the same runes', async () => {
+  await fc.assert(
     fc.property(anyText, anyText, anyText, (text, key, other) => {
       const runes = stelegraphyEncrypt(text, key)
       let message
