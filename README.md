@@ -83,6 +83,8 @@ has to pass, [SECURITY.md](SECURITY.md) says how to report a flaw in private, an
 [CHANGELOG.md](CHANGELOG.md) what changed. Everyone is held to the
 [code of conduct](CODE_OF_CONDUCT.md).
 
+Stèlegraphy is made and looked after by [Kevin Praditiansyah](https://kevinpradith.cv).
+
 ## Licence
 
 [MIT](LICENSE). The font of the runes is Noto Sans Runic, under the
